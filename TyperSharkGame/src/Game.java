@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyAdapter; // Import KeyAdapter for key events
+import java.awt.event.KeyEvent; // Import KeyEvent for key codes
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -14,7 +16,7 @@ public class Game extends JFrame {
     private int highScore = 0;
     private JLabel highScoreLabel;
     private volatile boolean gameRunning = true;
-    private javax.swing.Timer gameTimer; // Explicitly use Swing Timer
+    private javax.swing.Timer gameTimer;
     private Random rand = new Random();
 
     public Game() {
@@ -63,11 +65,21 @@ public class Game extends JFrame {
         input.setForeground(Color.BLACK);
         input.setHorizontalAlignment(JTextField.CENTER);
         input.setBorder(BorderFactory.createLineBorder(new Color(0, 120, 215), 3));
-        input.addActionListener(e -> enterInput());
+        
+        // Remove the ActionListener and add KeyListener for Space key
+        input.addKeyListener(new KeyAdapter() { // 
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+                    enterInput();
+                    e.consume(); // Prevent space from being added to the text field
+                }
+            }
+        });
         add(input);
 
-        // Instruction
-        JLabel instruction = new JLabel("Type the word and press Enter!");
+        // Update instruction text
+        JLabel instruction = new JLabel("Type the word and press Space!");
         instruction.setFont(new Font("Arial", Font.BOLD, 18));
         instruction.setForeground(new Color(173, 216, 230));
         instruction.setBounds(220, 360, 400, 30);
@@ -84,7 +96,7 @@ public class Game extends JFrame {
         if (!gameRunning || life <= 0) return;
 
         int x = 50 + rand.nextInt(getWidth() - 200);
-        int fallSpeed = Math.max(50, 200 - (score / 10));
+        int fallSpeed = Math.max(1000, 200 - (score / 10));
         
         SharkWord word = new SharkWord(this, getRandomWord(), x, fallSpeed, currentSession);
         sharkWords.add(word);
@@ -93,7 +105,7 @@ public class Game extends JFrame {
         repaint();
         word.start();
         
-        System.out.println("Spawned word: " + word.getText() + " at x=" + x); // Debug
+        System.out.println("Spawned word: " + word.getText() + " at x=" + x);
     }
 
     private void enterInput() {
